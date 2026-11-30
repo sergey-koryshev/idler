@@ -3,6 +3,7 @@
     using System;
     using System.Collections.ObjectModel;
     using System.ComponentModel;
+    using System.Windows.Controls;
     using System.Diagnostics;
     using System.Linq;
     using System.Threading;
@@ -37,6 +38,7 @@
         private AutoCompleteManager autoCompleteManager;
         private int activeAutoCategorizationTasksCount = 0; // This variable is used to track how many auto categorization tasks are currently active
         private string suggestingDescription;
+        private bool isCategoriesRefreshInProgress; // 183: separate flag for categories refresh to take into account category id related workaround
 
         public Shift Shift
         {
@@ -231,10 +233,15 @@
                     break;
                 case nameof(this.NoteCategories):
                     this.Categories = this.NoteCategories.Categories;
-
-                    // Fixes binding category Id in ComboBox when list of categories are refreshed
-                    // since ComboBox doesn't do it by itself
-                    this.NoteCategories.RefreshCompleted += (s, a) => this.OnPropertyChanged(nameof(this.CategoryId));
+                    this.NoteCategories.RefreshStarted += (s, a) => this.isCategoriesRefreshInProgress = true;
+                    this.NoteCategories.RefreshCompleted += (s, a) =>
+                    {
+                        // Fixes binding category Id in ComboBox when list of categories are refreshed
+                        // since ComboBox doesn't do it by itself
+                        this.OnPropertyChanged(nameof(this.CategoryId));
+                        
+                        this.isCategoriesRefreshInProgress = false;
+                    };
                     break;
                 case nameof(this.Description):
                     this.TriggerDescriptionDebounceTimer();
@@ -327,8 +334,14 @@
         /// CategoryChangedProgrammatically property to false if it is either null or true. Additionally, it flushes
         /// any pending auto-categorization operations.
         /// </remarks>
-        public void OnComboBoxSelectionChanged()
+        public void OnComboBoxSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            // 183: ignore selection changes caused by a programmatic categories refresh.
+            if (this.isCategoriesRefreshInProgress)
+            {
+                return;
+            }
+
             this.FlushAutoCategorization();
 
             // Since user has selected category manually, we set the flag to false to disable auto categorization.
