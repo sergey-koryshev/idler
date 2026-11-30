@@ -1,0 +1,21 @@
+<Project>
+
+  <Import Project="Version.props" />
+
+  <!-- Shared properties for all projects under src\. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <Platforms>AnyCPU;x64;x86</Platforms>
+    <Copyright>Copyright © 2020</Copyright>
+    <ComVisible>false</ComVisible>
+  </PropertyGroup>
+  
+  <PropertyGroup Condition="'$(Platform)'=='x64'">
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Platform)'=='x86'">
+    <PlatformTarget>x86</PlatformTarget>
+  </PropertyGroup>
+
+</Project>
