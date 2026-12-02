@@ -6,6 +6,7 @@
     using System.Data.Common;
     using System.Data.OleDb;
     using System.Diagnostics;
+    using System.Reflection;
     using System.Runtime.InteropServices;
     using System.Threading;
     using System.Threading.Tasks;
@@ -74,7 +75,13 @@
             using (OleDbConnection connection = new OleDbConnection(this.connectionString.ConnectionString))
             {
                 Trace.TraceInformation($"Checking if Data Base exists: {Settings.Default.DataSource}");
-                var catalog = new ADOX.Catalog();
+                Type catalogType = Type.GetTypeFromProgID("ADOX.Catalog");
+                if (catalogType == null)
+                {
+                    throw new TypeLoadException("ADOX.Catalog is not registered on this machine.");
+                }
+
+                object catalog = Activator.CreateInstance(catalogType);
 
                 try
                 {
@@ -87,7 +94,12 @@
                     {
                         case "3024":
                             Trace.TraceInformation("Data Base doesn't exist, creating empty one");
-                            catalog.Create(this.connectionString.ConnectionString);
+                            catalog.GetType().InvokeMember(
+                                "Create",
+                                BindingFlags.InvokeMethod,
+                                null,
+                                catalog,
+                                new object[] { this.connectionString.ConnectionString });
                             createdDb = true;
                             break;
                         default:

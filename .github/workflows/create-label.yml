@@ -16,21 +16,39 @@ jobs:
     runs-on: windows-latest
     outputs:
       override-increment-parts: ${{ steps.check-release-branch.outputs.override-increment-parts }}
+      suffix: ${{ steps.check-release-branch.outputs.suffix }}
+      remove-suffix: ${{ steps.check-release-branch.outputs.remove-suffix }}
     steps:
       - uses: actions/checkout@v4
         name: Checkout repository
         with:
           fetch-depth: 0
-      - name: Check if build run after release started
+      - name: Calculation parameters for Bump-Version action
         id: check-release-branch
         run: |
           if ("${{ github.ref }}" -match "refs/heads/release/.*") {
-            Write-Host "Skipping the check on release branch"
+            Write-Host "Release branch detected"
+            Import-Module .\build\project-version-manager.psm1 -Force
+            $isHotfixBuild = Test-HotfixBuild
+            if ($isHotfixBuild) {
+              # 2nd+ build: increment suffix and revision
+              Write-Host "HotFix Build: Suffix HF and Revision will be incremented"
+              "override-increment-parts=Suffix,Revision" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+              "suffix=HF" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+              "remove-suffix=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+            } else {
+              # First build: only increment revision, no suffix
+              Write-Host "First Release Build: only Revision will be incremented"
+              "override-increment-parts=Revision" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+              "remove-suffix=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+            }
           } else {
+            # Ensure any suffixes are removed
+            "remove-suffix=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
             Import-Module .\build\project-version-manager.psm1 -Force -Verbose
             $isBuildRunAfterRelease = Test-BuildRunAfterRelease
             if ($isBuildRunAfterRelease) {
-              Write-Host "Minor and Revision version parts will be incremented despite of PR's label"
+              Write-Host "After release: Minor and Revision version parts will be incremented"
               "override-increment-parts=Minor,Revision" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
             }
           }
@@ -48,9 +66,11 @@ jobs:
           ssh-key: ${{ secrets.DEPLOY_KEY }}
 
       - name: Increment Version
-        uses: sergey-koryshev/bump-version@v1.1.0
+        uses: sergey-koryshev/bump-version@v1.2.2
         with:
           override-increment-parts: ${{ needs.release_branch_check.outputs.override-increment-parts }}
+          suffix: ${{ needs.release_branch_check.outputs.suffix }}
+          remove-suffix: ${{ needs.release_branch_check.outputs.remove-suffix }}
           project-type: Custom
           posh-custom-module-path: build/project-version-manager.psm1
           version-configuration-path: version-configuration.json
