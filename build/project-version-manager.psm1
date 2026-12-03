@@ -79,7 +79,7 @@ function Set-Version {
     if ($newFileVersion -match "^\d+\.\d+\.\d+") {
       $newVersionPrefix = $Matches[0]
 
-      $currentBranch = . git rev-parse --abbrev-ref HEAD
+      $currentBranch = & git rev-parse --abbrev-ref HEAD
 
       if ($null -eq $currentBranch) {
         throw "Cannot retrieve current branch name"
@@ -229,7 +229,7 @@ function Test-HotfixBuild {
   )
 
   process {
-    $currentBranch = . git rev-parse --abbrev-ref HEAD
+    $currentBranch = & git rev-parse --abbrev-ref HEAD
 
     if ($null -eq $currentBranch) {
       throw "Cannot retrieve current branch name"
