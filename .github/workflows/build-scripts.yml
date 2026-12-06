@@ -27,7 +27,7 @@ jobs:
           $config.Output.CIFormat = 'Auto'
           
           $config.TestResult.Enabled = $true
-          $config.TestResult.OutputFormat = 'NUnitXml'
+          $config.TestResult.OutputFormat = 'NUnit3'
           $config.TestResult.OutputPath = 'testResults.xml'
           
           Invoke-Pester -Configuration $config
