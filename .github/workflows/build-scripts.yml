@@ -1,0 +1,17 @@
+name: Build Scripts Validation
+
+on:
+  workflow_call:
+
+jobs:
+  build-scripts-validation:
+    runs-on: 'ubuntu-latest'
+
+    steps:
+      - uses: actions/checkout@v4
+        name: Checkout repository
+
+      - uses: PSModule/Invoke-Pester@v3
+        with:
+          Version: '[6.0.0,7.0.0)'
+          Path: ./build
