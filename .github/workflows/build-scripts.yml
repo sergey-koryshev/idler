@@ -20,4 +20,22 @@ jobs:
         shell: pwsh
         run: |
           Import-Module Pester -MinimumVersion 6.0.0
-          Invoke-Pester -Path ./build -CI
+          
+          $config = New-PesterConfiguration
+          $config.Run.Path = './build'
+          $config.Run.Exit = $true
+          $config.Output.CIFormat = 'Auto'
+          
+          $config.TestResult.Enabled = $true
+          $config.TestResult.OutputFormat = 'NUnitXml'
+          $config.TestResult.OutputPath = 'testResults.xml'
+          
+          Invoke-Pester -Configuration $config
+
+      - name: Publish Test Results
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: Pester Tests
+          path: testResults.xml
+          reporter: dotnet-nunit
