@@ -4,6 +4,8 @@
     <IsPackable>false</IsPackable>
     <RootNamespace>Idler.Tests</RootNamespace>
     <AssemblyName>Idler.Tests</AssemblyName>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
 
     <!-- Assembly identity -->
     <AssemblyTitle>Idler.Tests</AssemblyTitle>
