@@ -30,3 +30,7 @@ jobs:
       build-configuration: Debug
       solution-path: src\Idler.sln
       build-path: src\Idler\bin\
+  build-scripts:
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'pull_request' }}
+    name: Build Scripts Validation
+    uses: ./.github/workflows/build-scripts.yml

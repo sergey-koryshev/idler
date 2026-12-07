@@ -1,85 +1,16 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{4C13214F-566F-4EB1-9B0D-23D8B0D7AB85}</ProjectGuid>
     <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
     <RootNamespace>Idler</RootNamespace>
     <AssemblyName>Idler</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
-    <WarningLevel>4</WarningLevel>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-    <Deterministic>true</Deterministic>
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
-    <TargetFrameworkProfile />
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
-    <DebugSymbols>true</DebugSymbols>
-    <OutputPath>bin\x64\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <DebugType>full</DebugType>
-    <PlatformTarget>x64</PlatformTarget>
-    <LangVersion>7.3</LangVersion>
-    <ErrorReport>prompt</ErrorReport>
-    <Prefer32Bit>true</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
-    <OutputPath>bin\x64\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <Optimize>true</Optimize>
-    <DebugType>pdbonly</DebugType>
-    <PlatformTarget>x64</PlatformTarget>
-    <LangVersion>7.3</LangVersion>
-    <ErrorReport>prompt</ErrorReport>
-    <Prefer32Bit>true</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
-    <DebugSymbols>true</DebugSymbols>
-    <OutputPath>bin\x86\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <DebugType>full</DebugType>
-    <PlatformTarget>x86</PlatformTarget>
-    <LangVersion>7.3</LangVersion>
-    <ErrorReport>prompt</ErrorReport>
-    <Prefer32Bit>true</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
-    <OutputPath>bin\x86\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <Optimize>true</Optimize>
-    <DebugType>pdbonly</DebugType>
-    <PlatformTarget>x86</PlatformTarget>
-    <LangVersion>7.3</LangVersion>
-    <ErrorReport>prompt</ErrorReport>
-    <Prefer32Bit>true</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup>
     <ApplicationIcon>idler-icon.ico</ApplicationIcon>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <AssemblyTitle>Idler</AssemblyTitle>
+    <Product>Idler</Product>
   </PropertyGroup>
+
   <ItemGroup>
     <Reference Include="PresentationFramework.Aero2" />
     <Reference Include="System" />
@@ -92,334 +23,31 @@
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Net.Http" />
-    <Reference Include="System.Xaml">
-      <RequiredTargetFramework>4.0</RequiredTargetFramework>
-    </Reference>
+    <Reference Include="System.Xaml" />
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
   </ItemGroup>
+
   <ItemGroup>
-    <ApplicationDefinition Include="App.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </ApplicationDefinition>
-    <Compile Include="Commands\AddCategoryCommand.cs" />
-    <Compile Include="Commands\AddNoteCommand.cs" />
-    <Compile Include="Commands\LaunchOpenDialogCommand.cs" />
-    <Compile Include="Commands\RefreshViewCommand.cs" />
-    <Compile Include="Commands\RemoveCategoryCommand.cs" />
-    <Compile Include="Commands\ResetSettingsCommand.cs" />
-    <Compile Include="Commands\ChangeSelectedDateCommand.cs" />
-    <Compile Include="Commands\CommandBase.cs" />
-    <Compile Include="Commands\DeleteNotificationCommand.cs" />
-    <Compile Include="Commands\OpenPopUpCommand.cs" />
-    <Compile Include="Commands\OpenUrlCommand.cs" />
-    <Compile Include="Commands\RefreshNotesCommand.cs" />
-    <Compile Include="Commands\RelayCommand.cs" />
-    <Compile Include="Commands\RemoveNoteCommand.cs" />
-    <Compile Include="Commands\ResumeAutoCategorization.cs" />
-    <Compile Include="Commands\RetrainAutoCategorizationModelCommand.cs" />
-    <Compile Include="Commands\SaveSettingsCommand.cs" />
-    <Compile Include="Commands\SaveShiftCommand.cs" />
-    <Compile Include="Components\InfoBubbleControl\InfoBubble.cs" />
-    <Compile Include="Components\PopupControl\Popup.cs" />
-    <Compile Include="Components\PopupDialogHostControl\IClosableDialog.cs" />
-    <Compile Include="Components\PopUpWrapperControl\PopUpWrapper.cs" />
-    <Compile Include="Components\PopupDialogControl\Commands.cs" />
-    <Compile Include="Components\PopupDialogControl\PopupDialog.cs" />
-    <Compile Include="Components\PopupDialogControl\Buttons.cs" />
-    <Compile Include="Components\PopupDialogControl\Result.cs" />
-    <Compile Include="Components\PopupDialogHostControl\PopupDialogHost.cs" />
-    <Compile Include="Components\TextBoxControl\SuggestingTextAdorner.cs" />
-    <Compile Include="Components\TextBoxControl\TextBox.cs" />
-    <Compile Include="Contracts\SelectedDateType.cs" />
-    <Compile Include="Converters\BooleanInverter.cs" />
-    <Compile Include="Converters\DoubleConverter.cs" />
-    <Compile Include="Converters\HeightToCornerRadius.cs" />
-    <Compile Include="Converters\IsGreaterThanConverter.cs" />
-    <Compile Include="Converters\SumConverter.cs" />
-    <Compile Include="Converters\TotalEffortToColorConverter.cs" />
-    <Compile Include="Extensions\ColorExtensions.cs" />
-    <Compile Include="Extensions\CommonExtensions.cs" />
-    <Compile Include="Helpers\BackgroundTasksManager\BackgroundTasksManager.cs" />
-    <Compile Include="Helpers\ApplicationDispatcher.cs" />
-    <Compile Include="Helpers\DB\DataBaseMigrations.cs" />
-    <Compile Include="Helpers\DB\Migrations\000_InitialMigration.cs" />
-    <Compile Include="Helpers\DB\Migrations\002_AddColumnSortOrder.cs" />
-    <Compile Include="Helpers\DB\Migrations\001_AddSystemTable.cs" />
-    <Compile Include="Helpers\DispatcherHelper.cs" />
-    <Compile Include="Helpers\DragAndDrop\DragAdorner.cs" />
-    <Compile Include="Helpers\DragAndDrop\ListViewDragAndDrop.cs" />
-    <Compile Include="Extensions\TaskExtensions.cs" />
-    <Compile Include="Helpers\AdvancedTextWriterTraceListener.cs" />
-    <Compile Include="Helpers\DB\DataBaseFunctions.cs" />
-    <Compile Include="Helpers\ListViewScrollHelper.cs" />
-    <Compile Include="Helpers\MVVM\ObservableObject.cs" />
-    <Compile Include="Helpers\MVVM\UpdatableObject.cs" />
-    <Compile Include="Helpers\Notifications\NotificationsManager.cs" />
-    <Compile Include="Helpers\Notifications\NotificationsHost.cs" />
-    <Compile Include="Helpers\Notifications\NotificationsHostAdorner.cs" />
-    <Compile Include="Helpers\SelectListViewItemHelper.cs" />
-    <Compile Include="Helpers\SortComparer.cs" />
-    <Compile Include="Helpers\Spellcheck.cs" />
-    <Compile Include="Interfaces\IDragAndDrop.cs" />
-    <Compile Include="Interfaces\IDraggableItem.cs" />
-    <Compile Include="Interfaces\IMigration.cs" />
-    <Compile Include="Interfaces\IDispatcher.cs" />
-    <Compile Include="Interfaces\ISpellCheckable.cs" />
-    <Compile Include="Managers\AutoCompleteManager.cs" />
-    <Compile Include="Managers\NlpModelManager.cs" />
-    <Compile Include="Models\AutoCategorizationModelMetadata.cs" />
-    <Compile Include="Models\DarkerColorAttribute.cs" />
-    <Compile Include="Models\DragOverPlaceholderPosition.cs" />
-    <Compile Include="Models\MigrationVersionAttribute.cs" />
-    <Compile Include="Models\ListItemChangeType.cs" />
-    <Compile Include="Models\NlpModelStatus.cs" />
-    <Compile Include="Models\NotificationType.cs" />
-    <Compile Include="Models\BackgroundTask.cs" />
-    <Compile Include="Models\PredictionResult.cs" />
-    <Compile Include="Models\ShiftNote.cs" />
-    <Compile Include="Models\TotalEffortType.cs" />
-    <Compile Include="Models\TrainData.cs" />
-    <Compile Include="NoteCategory.cs" />
-    <Compile Include="Properties\InternalSettings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-      <DependentUpon>InternalSettings.settings</DependentUpon>
-    </Compile>
-    <Compile Include="Shift.cs" />
-    <Compile Include="ShiftNote.cs" />
-    <Compile Include="Interfaces\IUpdatable.cs" />
-    <Compile Include="ViewModels\AboutViewModel.cs" />
-    <Compile Include="ViewModels\AddCategoryViewModel.cs" />
-    <Compile Include="ViewModels\AddNoteViewModel.cs" />
-    <Compile Include="ViewModels\BackgroundTasksViewModel.cs" />
-    <Compile Include="ViewModels\BaseDialogViewModel.cs" />
-    <Compile Include="ViewModels\BaseViewModel.cs" />
-    <Compile Include="ViewModels\CategoriesListViewModel.cs" />
-    <Compile Include="ViewModels\ExportNotesViewModel.cs" />
-    <Compile Include="ViewModels\ListNotesViewModel.cs" />
-    <Compile Include="ViewModels\NotificationViewModel.cs" />
-    <Compile Include="ViewModels\SettingsViewModel.cs" />
-    <Compile Include="Views\AboutView.xaml.cs">
-      <DependentUpon>AboutView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\AddCategoryView.xaml.cs">
-      <DependentUpon>AddCategoryView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\AddNoteView.xaml.cs">
-      <DependentUpon>AddNoteView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\BackgroundTasksView.xaml.cs">
-      <DependentUpon>BackgroundTasksView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\CategoriesListView.xaml.cs">
-      <DependentUpon>CategoriesListView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\CategoryView.xaml.cs">
-      <DependentUpon>CategoryView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\ExportNotesView.xaml.cs">
-      <DependentUpon>ExportNotesView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\ListNotesView.xaml.cs">
-      <DependentUpon>ListNotesView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\NoteView.xaml.cs">
-      <DependentUpon>NoteView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\NotificationView.xaml.cs">
-      <DependentUpon>NotificationView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\SettingsView.xaml.cs">
-      <DependentUpon>SettingsView.xaml</DependentUpon>
-    </Compile>
-    <Page Include="Components\InfoBubbleControl\Style.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Components\PopUpWrapperControl\Style.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Components\PopupDialogControl\Style.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Components\PopupDialogHostControl\Style.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Components\TextBoxControl\Style.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="MainWindow.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Compile Include="App.xaml.cs">
-      <DependentUpon>App.xaml</DependentUpon>
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Helpers\DB\DataBaseConnection.cs" />
-    <Compile Include="MainWindow.xaml.cs">
-      <DependentUpon>MainWindow.xaml</DependentUpon>
-      <SubType>Code</SubType>
-    </Compile>
-    <Page Include="Themes\Generic.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\Icons.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Themes\SharedStyles.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Themes\Templates.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Themes\Templates\AutoCategorizationComboBox.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\AboutView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\AddCategoryView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\AddNoteView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\BackgroundTasksView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\CategoriesListView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\CategoryView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\ExportNotesView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\ListNotesView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\NoteView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\NotificationView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\SettingsView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
+    <PackageReference Include="MessagePack" Version="3.1.4" />
+    <PackageReference Include="Microsoft.ML" Version="4.0.2" />
+    <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <PackageReference Include="MiniExcel" Version="2.0.1" />
   </ItemGroup>
+
+  <!-- Additional items to be included. -->
   <ItemGroup>
-    <Compile Include="NoteCategories.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
-    <Compile Include="Localization\Strings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Strings.resx</DependentUpon>
-    </Compile>
-    <Compile Include="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-    </Compile>
-    <EmbeddedResource Include="Properties\Resources.resx">
-      <Generator>PublicResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Localization\Strings.resx">
-      <Generator>PublicResXFileCodeGenerator</Generator>
-      <LastGenOutput>Strings.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <None Include="..\..\LICENSE">
-      <Link>LICENSE</Link>
+    <Content Include="Resources\reminder-icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <None Include="..\..\LICENSE" Link="LICENSE">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="Properties\InternalSettings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>InternalSettings.Designer.cs</LastGenOutput>
-    </None>
-    <None Include="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
-    </None>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="App.config" />
-  </ItemGroup>
-  <ItemGroup>
-    <COMReference Include="ADOX">
-      <Guid>{00000600-0000-0010-8000-00AA006D2EA4}</Guid>
-      <VersionMajor>6</VersionMajor>
-      <VersionMinor>0</VersionMinor>
-      <Lcid>0</Lcid>
-      <WrapperTool>tlbimp</WrapperTool>
-      <Isolated>False</Isolated>
-      <EmbedInteropTypes>True</EmbedInteropTypes>
-    </COMReference>
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="MessagePack">
-      <Version>3.1.4</Version>
-    </PackageReference>
-    <PackageReference Include="Microsoft.ML">
-      <Version>4.0.2</Version>
-    </PackageReference>
-    <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications">
-      <Version>7.1.3</Version>
-    </PackageReference>
-    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf">
-      <Version>1.1.135</Version>
-    </PackageReference>
-    <PackageReference Include="MiniExcel">
-      <Version>2.0.1</Version>
-    </PackageReference>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\reminder-icon.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-  <ItemGroup>
     <Resource Include="Resources\close-hand-cursor.cur" />
-  </ItemGroup>
-  <ItemGroup>
     <Resource Include="Resources\open-hand-cursor.cur" />
-  </ItemGroup>
-  <ItemGroup>
     <Resource Include="idler-icon.ico" />
   </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+
 </Project>

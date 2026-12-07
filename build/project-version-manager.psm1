@@ -1,15 +1,13 @@
 <#
-The module contains logic to retrive/set version in .NET WPF project
+The module contains logic to retrieve/set version for an SDK-style .NET project.
 #>
 
-$script:assemblyInfoPath = "src\Idler\Properties\AssemblyInfo.cs"
-$script:versionRegex = "^\[assembly:\s{0}\(""(?<version>.*)""\)\]"
-
-enum VersionType {
-  AssemblyFileVersion
-  AssemblyInformationalVersion
-  AssemblyVersion
-}
+$script:versionPropsPath = "src\Version.props"
+$script:elPropertyGroup   = "PropertyGroup"
+$script:elVersionPrefix   = "VersionPrefix"
+$script:elFileVersion     = "FileVersion"
+$script:elAssemblyVersion = "AssemblyVersion"
+$script:elVersionSuffix   = "VersionSuffix"
 
 function Get-Version {
   [CmdletBinding()]
@@ -17,23 +15,36 @@ function Get-Version {
   param ()
 
   process {
-    $assemblyInfoFullPath = Join-Path (Get-Location) $script:assemblyInfoPath
+    $propsFullPath = Join-Path (Get-Location) $script:versionPropsPath
 
-    if (-not(Test-Path $assemblyInfoFullPath)) {
-      throw "AssemblyInfo file '$assemblyInfoFullPath' doesn't exist"
+    if (-not(Test-Path $propsFullPath)) {
+      throw "Version file '$propsFullPath' doesn't exist"
     }
 
-    $versionMatches = Select-String -Path $assemblyInfoFullPath -Pattern ($script:versionRegex -f [VersionType]::AssemblyFileVersion)
-    
-    if (($null -eq $versionMatches) -or ($null -eq $versionMatches.Matches[0].Groups["version"])) {
-      throw "Version type 'AssemblyFileVersion' doesn't exist"
+    [xml]$doc = Get-Content -Path $propsFullPath -Raw
+
+    $fileVersionNode = $doc.SelectSingleNode("//" + $script:elFileVersion)
+    if ($null -eq $fileVersionNode) {
+      throw "Property '$($script:elFileVersion)' doesn't exist in '$propsFullPath'"
     }
 
-    if ([string]::IsNullOrWhiteSpace($versionMatches.Matches[0].Groups["version"].Value)) {
-      throw "Version of type 'AssemblyFileVersion' empty"
+    $version = $fileVersionNode.InnerText.Trim()
+    if ([string]::IsNullOrWhiteSpace($version)) {
+      throw "Property '$($script:elFileVersion)' is empty in '$propsFullPath'"
     }
 
-    Write-Output $versionMatches.Matches[0].Groups["version"].Value
+    $suffix = [string]::Empty
+    $suffixNode = $doc.SelectSingleNode("//" + $script:elVersionSuffix)
+    if ($null -ne $suffixNode) {
+      $suffix = $suffixNode.InnerText.Trim()
+    }
+
+    if ([string]::IsNullOrWhiteSpace($suffix)) {
+      Write-Output $version
+    } else {
+      $sanitizedSuffix = $suffix -replace '^-+', ''
+      Write-Output "$version-$sanitizedSuffix"
+    }
   }
 }
 
@@ -44,85 +55,134 @@ function Set-Version {
     $OldVersion,
 
     [string]
-    $NewVersion
-  )
-  
-  process {
-    $assemblyInfoFullPath = Join-Path (Get-Location) $script:assemblyInfoPath
+    $OldSuffix,
 
-    if (-not(Test-Path $assemblyInfoFullPath)) {
-      throw "AssemblyInfo file '$assemblyInfoFullPath' doesn't exist"
+    [string]
+    $NewVersion,
+
+    [string]
+    $NewSuffix
+  )
+
+  process {
+    $propsFullPath = Join-Path (Get-Location) $script:versionPropsPath
+
+    if (-not(Test-Path $propsFullPath)) {
+      throw "Version file '$propsFullPath' doesn't exist"
     }
     
-    $currentBranch = . git rev-parse --abbrev-ref HEAD
+    $newFileVersion = $NewVersion -replace "$([Regex]::Escape($NewSuffix))`$", ''
 
-    if ($null -eq $currentBranch) {
-      throw "Cannot retrieve current branch name"
-    }
+    # Store only first three parts in VersionPrefix for regular branch
+    # and only first two parts for release branch
+    $newVersionPrefix = $newFileVersion
+    if ($newFileVersion -match "^\d+\.\d+\.\d+") {
+      $newVersionPrefix = $Matches[0]
 
-    Write-Host "Current branch: $currentBranch"
+      $currentBranch = & git rev-parse --abbrev-ref HEAD
 
-    # dafault values for all versions
-    $assemblyFileVersion = $NewVersion
-    $assemblyInformationalVersion = $NewVersion
-    $assemblyVersion = $NewVersion
+      if ($null -eq $currentBranch) {
+        throw "Cannot retrieve current branch name"
+      }
 
-    # by default for information version we take only three parts from version
-    if ($NewVersion -match "^\d+\.\d+\.\d+") {
-      $assemblyInformationalVersion = $Matches[0]
-    }
+      Write-Host "Current branch: $currentBranch"
 
-    # for release branches for information version we take only two parts from version
-    # if it's not the first version for the release branch then we add suffix "HFx"
-    # where x - incrementing number for each hotfix which starts with '1'
-    if ($currentBranch -match "release/*") {
-      if ($NewVersion -match "^\d+\.\d+") {
-        $suffix = [string]::Empty
-        $adjustedInformationVersion = $Matches[0]
-        $currentInformationVersionMatches = Select-String -Path $assemblyInfoFullPath -Pattern ($script:versionRegex -f [VersionType]::AssemblyInformationalVersion)
-
-        if (($null -ne $currentInformationVersionMatches) -and ($null -ne $currentInformationVersionMatches.Matches[0].Groups["version"])) {
-          $currentInformationVersion = $currentInformationVersionMatches.Matches[0].Groups["version"].Value
-
-          if ($currentInformationVersion -eq $adjustedInformationVersion) {
-            $suffix = " HF1"
-          } elseif ($currentInformationVersion -match "HF(?<HotFixNumber>\d+)") {
-            $suffix = " HF$(([int]$Matches["HotFixNumber"] + 1))"
-          }
+      if ($currentBranch -match "release/*") {
+        if ($newFileVersion -match "^\d+\.\d+") {
+          $newVersionPrefix = $Matches[0]
         }
-
-        $assemblyInformationalVersion = "$adjustedInformationVersion$suffix"
       }
     }
 
-    if ($NewVersion -match "^\d+") {
-      $assemblyVersion = "$($Matches[0]).0.0.0"
+    # Store only major part
+    $newAssemblyVersion = $newFileVersion
+    if ($newFileVersion -match "^\d+") {
+      $newAssemblyVersion = "$($Matches[0]).0.0.0"
     }
 
-    Write-Host "The following versons will be written to AssemblyInfo file:"
-    Write-Host "- $([VersionType]::AssemblyFileVersion): $assemblyFileVersion"
-    Write-Host "- $([VersionType]::AssemblyInformationalVersion): $assemblyInformationalVersion"
-    Write-Host "- $([VersionType]::AssemblyVersion): $assemblyVersion"
+    Write-Host "The following versions will be written to Version.props:"
+    Write-Host "- FileVersion: $newFileVersion"
+    Write-Host "- VersionPrefix: $newVersionPrefix"
+    Write-Host "- AssemblyVersion: $newAssemblyVersion"
+    if ([string]::IsNullOrEmpty($NewSuffix)) {
+      Write-Host "- VersionSuffix: (removed)"
+    } else {
+      Write-Host "- VersionSuffix: $NewSuffix"
+    }
 
-    Write-Host "Updating AssemblyInfo file with new versions"
+    Write-Host "Updating Version file with new versions"
 
-    (Get-Content -Path $AssemblyInfoPath |
-      Foreach-Object {
-          if ($_ -match ($script:versionRegex -f [VersionType]::AssemblyFileVersion)) {
-            $newLine = $_ -replace ([Regex]::Escape($Matches["version"])), $assemblyFileVersion
-            Write-Output $newLine
-          } elseif ($_ -match ($script:versionRegex -f [VersionType]::AssemblyInformationalVersion)) {
-            $newLine = $_ -replace ([Regex]::Escape($Matches["version"])), $assemblyInformationalVersion
-            Write-Output $newLine
-          } elseif ($_ -match ($script:versionRegex -f [VersionType]::AssemblyVersion)) {
-            $newLine = $_ -replace ([Regex]::Escape($Matches["version"])), $assemblyVersion
-            Write-Output $newLine
-          } else {
-            Write-Output $_
-          }
-      }) | Set-Content $AssemblyInfoPath -Force
+    [xml]$doc = Get-Content -Path $propsFullPath -Raw
 
+    $pg = $doc.SelectSingleNode("//" + $script:elPropertyGroup)
+    if ($null -eq $pg) {
+      throw "$($script:elPropertyGroup) element not found in '$propsFullPath'"
+    }
+
+    $vpNode = $pg.SelectSingleNode($script:elVersionPrefix)
+    if ($null -eq $vpNode) {
+      $vpNode = $doc.CreateElement($script:elVersionPrefix)
+      $pg.AppendChild($vpNode) | Out-Null
+    }
+    $fvNode = $pg.SelectSingleNode($script:elFileVersion)
+    if ($null -eq $fvNode) {
+      $fvNode = $doc.CreateElement($script:elFileVersion)
+      $pg.AppendChild($fvNode) | Out-Null
+    }
+    $avNode = $pg.SelectSingleNode($script:elAssemblyVersion)
+    if ($null -eq $avNode) {
+      $avNode = $doc.CreateElement($script:elAssemblyVersion)
+      $pg.AppendChild($avNode) | Out-Null
+    }
+
+    $vpNode.InnerText = $newVersionPrefix
+    $fvNode.InnerText = $newFileVersion
+    $avNode.InnerText = $newAssemblyVersion
+
+    $vsNode = $pg.SelectSingleNode($script:elVersionSuffix)
+    if ([string]::IsNullOrWhiteSpace($NewSuffix)) {
+      if ($null -ne $vsNode) {
+        $pg.RemoveChild($vsNode) | Out-Null
+      }
+    } else {
+      if ($null -eq $vsNode) {
+        $vsNode = $doc.CreateElement($script:elVersionSuffix)
+        $pg.AppendChild($vsNode) | Out-Null
+      }
+      $vsNode.InnerText = $NewSuffix.Trim() -replace '^-+', ''
+    }
+
+    $doc.Save($propsFullPath)
+    
     Write-Host "Finished updating the file"
+  }
+}
+
+function Get-VersionPrefix {
+  [CmdletBinding()]
+  [OutputType([string])]
+  param ()
+
+  process {
+    $propsFullPath = Join-Path (Get-Location) $script:versionPropsPath
+
+    if (-not(Test-Path $propsFullPath)) {
+      throw "Version file '$propsFullPath' doesn't exist"
+    }
+
+    [xml]$doc = Get-Content -Path $propsFullPath -Raw
+
+    $fileVersionPrefixNode = $doc.SelectSingleNode("//" + $script:elVersionPrefix)
+    if ($null -eq $fileVersionPrefixNode) {
+      throw "Property '$($script:elVersionPrefix)' doesn't exist in '$propsFullPath'"
+    }
+
+    $version = $fileVersionPrefixNode.InnerText.Trim()
+    if ([string]::IsNullOrWhiteSpace($version)) {
+      throw "Property '$($script:elVersionPrefix)' is empty in '$propsFullPath'"
+    }
+    
+    Write-Output $version
   }
 }
 
@@ -160,4 +220,35 @@ function Test-BuildRunAfterRelease {
   }
 }
 
-Export-ModuleMember -Function @('Get-Version', 'Set-Version', 'Test-BuildRunAfterRelease')
+<# 
+Determines whether this is a 2nd+ build on the release branch.
+#>
+function Test-HotfixBuild {
+  [CmdletBinding()]
+  param (
+  )
+
+  process {
+    $currentBranch = & git rev-parse --abbrev-ref HEAD
+
+    if ($null -eq $currentBranch) {
+      throw "Cannot retrieve current branch name"
+    }
+
+    Write-Host "Current branch: $currentBranch"
+
+    if ($currentBranch -match "release/*") {
+      $currentVersionPrefix = Get-VersionPrefix
+
+      if ($currentVersionPrefix -match '^\d+\.\d+$') {
+        Write-Output $true
+      } else {
+        Write-Output $false
+      }
+    } else {
+      Write-Output $false
+    }
+  }
+}
+
+Export-ModuleMember -Function @('Get-Version', 'Set-Version', 'Test-BuildRunAfterRelease', 'Test-HotfixBuild')
