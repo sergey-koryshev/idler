@@ -39,3 +39,4 @@ jobs:
           name: Pester Tests
           path: testResults.xml
           reporter: dotnet-nunit
+          use-actions-summary: true

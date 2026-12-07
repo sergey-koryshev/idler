@@ -53,11 +53,12 @@ jobs:
 
       - name: Publish Test Results
         if: ${{ always() }}
-        uses: dorny/test-reporter@v3
+        uses: dorny/test-reporter@v3.3.1
         with:
           name: Unit Tests (${{ matrix.os }}-${{ matrix.platform }})
           path: ./test-results/**/*.trx
           reporter: dotnet-trx
+          use-actions-summary: true
 
       - name: Get current version and OS prefix
         if: ${{ github.event_name != 'pull_request' }}
