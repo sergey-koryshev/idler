@@ -1,0 +1,42 @@
+name: Build Scripts Validation
+
+on:
+  workflow_call:
+
+jobs:
+  build-scripts-validation:
+    runs-on: 'ubuntu-latest'
+
+    steps:
+      - uses: actions/checkout@v4
+        name: Checkout repository
+
+      - name: Install Pester 6
+        shell: pwsh
+        run: |
+          Install-Module -Name Pester -MinimumVersion 6.0.0 -Force -SkipPublisherCheck -Scope CurrentUser
+
+      - name: Run Pester tests
+        shell: pwsh
+        run: |
+          Import-Module Pester -MinimumVersion 6.0.0
+          
+          $config = New-PesterConfiguration
+          $config.Run.Path = './build'
+          $config.Run.Exit = $true
+          $config.Output.CIFormat = 'Auto'
+          
+          $config.TestResult.Enabled = $true
+          $config.TestResult.OutputFormat = 'NUnit3'
+          $config.TestResult.OutputPath = 'testResults.xml'
+          
+          Invoke-Pester -Configuration $config
+
+      - name: Publish Test Results
+        uses: dorny/test-reporter@v3
+        if: always()
+        with:
+          name: Pester Tests
+          path: testResults.xml
+          reporter: dotnet-nunit
+          use-actions-summary: true
