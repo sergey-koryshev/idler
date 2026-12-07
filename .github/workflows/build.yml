@@ -3,7 +3,7 @@ name: build
 on:
   workflow_call:
     inputs:
-      build-configuration: 
+      build-configuration:
         required: true
         type: string
       solution-path:
@@ -13,7 +13,7 @@ on:
         required: true
         type: string
 
-jobs: 
+jobs:
   build:
     strategy:
       matrix:
@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v2
         name: Checkout repository
-      
+
       - name: Setup MSBuild.exe
         uses: microsoft/setup-msbuild@v2
 
@@ -47,15 +47,17 @@ jobs:
           SolutionPath: ${{ inputs.solution-path }}
           Configuration: ${{ inputs.build-configuration }}
           TargetPlatform: ${{ matrix.platform }}
-      
+
       - name: Run tests
         run: '& "$(vswhere -property installationPath)\Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe" **\bin\**\*test.dll **\bin\**\*tests.dll /logger:trx /ResultsDirectory:test-results'
-      
+
       - name: Publish Test Results
         if: ${{ always() }}
-        uses: EnricoMi/publish-unit-test-result-action/windows@v2
+        uses: dorny/test-reporter@v3
         with:
-          files: test-results/**/*.trx
+          name: Unit Tests (${{ matrix.os }}-${{ matrix.platform }})
+          path: ./test-results/**/*.trx
+          reporter: dotnet-trx
 
       - name: Get current version and OS prefix
         if: ${{ github.event_name != 'pull_request' }}
@@ -74,7 +76,7 @@ jobs:
             }
           }
           "os=$os" | Out-File -FilePath $Env:GITHUB_ENV -Encoding utf8 -Append
-          
+
       - name: Publish artifacts
         if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v4
