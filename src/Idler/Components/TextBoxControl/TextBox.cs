@@ -80,8 +80,18 @@
             {
                 if (this.CaretIndex == this.Text.Length)
                 {
+                    bool acceptAll = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+
                     var currentText = this.Text;
-                    this.Text = currentText + this.SuggestingText;
+                    var suggestingText = this.SuggestingText;
+
+                    int spaceIndex = suggestingText.IndexOf(' ');
+
+                    string textToAccept = acceptAll || spaceIndex < 0
+                        ? suggestingText
+                        : suggestingText.Substring(0, spaceIndex + 1);
+
+                    this.Text = currentText + textToAccept;
                     this.CaretIndex = this.Text.Length;
                     this.ClearSuggestingTextAdorner();
                     e.Handled = true;
@@ -110,7 +120,7 @@
         private void UpdateSuggestingTextVisual()
         {
             this.ClearSuggestingTextAdorner();
-            
+
             if (this.adornerLayer == null)
             {
                 this.adornerLayer = AdornerLayer.GetAdornerLayer(this);
