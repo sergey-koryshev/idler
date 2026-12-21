@@ -9,7 +9,13 @@
 
     public class TextBox : System.Windows.Controls.TextBox
     {
-        private static readonly Regex RegexToMatchPendingWord = new Regex("^(\\s+)?(?<word>([^\\s]+[\\s]?))");
+        /// <summary>
+        /// Matches the pending word at the start of a suggestion string: leading whitespace,
+        /// the first word, plus either one separating space (when more text follows) or all
+        /// trailing whitespace (when the word ends the string). Whitespace-only input matches
+        /// nothing.
+        /// </summary>
+        private static readonly Regex RegexToMatchPendingWord = new Regex("^\\s*\\S+(?:\\s(?=\\s*\\S)|\\s*$)");
         private SuggestingTextAdorner suggestingTextAdorner;
         private AdornerLayer adornerLayer;
 
@@ -46,6 +52,13 @@
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(TextBox), new FrameworkPropertyMetadata(typeof(TextBox)));
         }
+
+        /// <summary>
+        /// Checks whether the left Ctrl key is currently pressed. Used to determine
+        /// whether the user wants to accept the entire suggestion (Ctrl held) or
+        /// just the pending word (no modifier). Virtual for testability.
+        /// </summary>
+        protected virtual bool IsLeftCtrlKeyDown() => Keyboard.IsKeyDown(Key.LeftCtrl);
 
         protected override void OnTextChanged(TextChangedEventArgs e)
         {
@@ -135,7 +148,7 @@
             }
 
             var suggestingText = this.SuggestingText;
-            bool acceptAll = Keyboard.IsKeyDown(Key.LeftCtrl);
+            bool acceptAll = this.IsLeftCtrlKeyDown();
             int wordLength = acceptAll ? suggestingText.Length : GetPendingWordLength(suggestingText);
 
             return suggestingText.Substring(0, wordLength);
@@ -194,12 +207,7 @@
             }
 
             var regexMatch = RegexToMatchPendingWord.Match(text);
-            if (!regexMatch.Success)
-            {
-                return 0;
-            }
-
-            return regexMatch.Groups["word"].Length;
+            return regexMatch.Success ? regexMatch.Length : 0;
         }
     }
 }
