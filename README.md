@@ -105,4 +105,4 @@ To check that you filled your work progress fully, you can enable work days high
 
 ### Auto Complete
 
-When the `Auto Complete` feature is enabled, it finds appropriate descriptions while you type in the description field in the area for adding a new note and shows the matching suggestion in the field. You can accept this suggestion by pressing the `Right Arrow` key on your keyboard. The current suggestion is hidden by pressing `Esc`. A description is eligible to be shown as a suggestion if it is the most recent one that starts with the same text you typed in the description field.
+When the `Auto Complete` feature is enabled, it finds appropriate descriptions while you type in the description field in the area for adding a new note and shows the matching suggestion in the field. The next word of the suggestion is accepted by pressing the `Right Arrow` key on your keyboard. Holding `Left Ctrl` while pressing `Right Arrow` accepts the entire suggestion. The current suggestion is hidden by pressing `Esc`. A description is eligible to be shown as a suggestion if it is the most recent one that starts with the same text you typed in the description field.

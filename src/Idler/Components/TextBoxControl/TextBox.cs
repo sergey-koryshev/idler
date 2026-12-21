@@ -1,5 +1,6 @@
 ﻿namespace Idler.Components
 {
+    using System.Text.RegularExpressions;
     using System.Windows;
     using System.Windows.Controls;
     using System.Windows.Documents;
@@ -8,6 +9,7 @@
 
     public class TextBox : System.Windows.Controls.TextBox
     {
+        private static readonly Regex RegexToMatchPendingWord = new Regex("^(\\s+)?(?<word>([^\\s]+[\\s]?))");
         private SuggestingTextAdorner suggestingTextAdorner;
         private AdornerLayer adornerLayer;
 
@@ -38,6 +40,8 @@
             }
         }
 
+        public string TextToAccept { get; private set; }
+
         static TextBox()
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(TextBox), new FrameworkPropertyMetadata(typeof(TextBox)));
@@ -46,25 +50,25 @@
         protected override void OnTextChanged(TextChangedEventArgs e)
         {
             base.OnTextChanged(e);
-            this.UpdateSuggestingTextVisual();
+            this.UpdateSuggestingTextAdorner();
         }
 
         protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
         {
             base.OnGotKeyboardFocus(e);
-            this.UpdateSuggestingTextVisual();
+            this.UpdateSuggestingTextAdorner();
         }
 
         protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
         {
             base.OnLostKeyboardFocus(e);
-            this.UpdateSuggestingTextVisual();
+            this.UpdateSuggestingTextAdorner();
         }
 
         protected override void OnSelectionChanged(RoutedEventArgs e)
         {
             base.OnSelectionChanged(e);
-            this.UpdateSuggestingTextVisual();
+            this.UpdateSuggestingTextAdorner();
         }
 
         protected override void OnPreviewKeyDown(KeyEventArgs e)
@@ -76,26 +80,32 @@
                 this.ClearSuggestingTextAdorner();
                 e.Handled = true;
             }
+            else if (e.Key == Key.LeftCtrl)
+            {
+                this.UpdateSuggestingTextAdorner();
+                e.Handled = true;
+            }
             else if (e.Key == Key.Right && this.suggestingTextAdorner != null)
             {
                 if (this.CaretIndex == this.Text.Length)
                 {
-                    bool acceptAll = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
-
                     var currentText = this.Text;
-                    var suggestingText = this.SuggestingText;
-
-                    int spaceIndex = suggestingText.IndexOf(' ');
-
-                    string textToAccept = acceptAll || spaceIndex < 0
-                        ? suggestingText
-                        : suggestingText.Substring(0, spaceIndex + 1);
-
-                    this.Text = currentText + textToAccept;
+                    this.Text = currentText + this.GetTextToAccept();
                     this.CaretIndex = this.Text.Length;
                     this.ClearSuggestingTextAdorner();
                     e.Handled = true;
                 }
+            }
+        }
+
+        protected override void OnPreviewKeyUp(KeyEventArgs e)
+        {
+            base.OnPreviewKeyUp(e);
+
+            if (e.Key == Key.LeftCtrl)
+            {
+                this.UpdateSuggestingTextAdorner();
+                e.Handled = true;
             }
         }
 
@@ -113,8 +123,22 @@
         {
             if (d is TextBox textBox)
             {
-                textBox.UpdateSuggestingTextVisual();
+                textBox.UpdateSuggestingTextAdorner();
             }
+        }
+
+        private string GetTextToAccept()
+        {
+            if (this.SuggestingText == null)
+            {
+                return null;
+            }
+
+            var suggestingText = this.SuggestingText;
+            bool acceptAll = Keyboard.IsKeyDown(Key.LeftCtrl);
+            int wordLength = acceptAll ? suggestingText.Length : GetPendingWordLength(suggestingText);
+
+            return suggestingText.Substring(0, wordLength);
         }
 
         private void UpdateSuggestingTextVisual()
@@ -154,6 +178,28 @@
                 this.adornerLayer?.Remove(this.suggestingTextAdorner);
                 this.suggestingTextAdorner = null;
             }
+        }
+
+        private void UpdateSuggestingTextAdorner()
+        {
+            this.TextToAccept = this.GetTextToAccept();
+            this.UpdateSuggestingTextVisual();
+        }
+
+        private static int GetPendingWordLength(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return 0;
+            }
+
+            var regexMatch = RegexToMatchPendingWord.Match(text);
+            if (!regexMatch.Success)
+            {
+                return 0;
+            }
+
+            return regexMatch.Groups["word"].Length;
         }
     }
 }
